@@ -224,7 +224,8 @@ body.selmode .msg-more{display:none}
 .dr-head{flex:none;display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
 .dr-head h2{font-family:var(--disp);font-size:18px;font-weight:700;flex:1}
 .dr-body{flex:1;overflow-y:auto;padding:18px}
-.dr-sec{margin-bottom:20px}
+.dr-sec{margin-bottom:22px}
+.dr-label{font-size:13px;font-weight:600;color:var(--dim);margin-bottom:8px}
 .card{background:rgba(255,255,255,.035);border:1px solid var(--line2);border-radius:16px;padding:15px}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
 .kv:last-child{border:0}
@@ -274,7 +275,6 @@ body.selmode .msg-more{display:none}
 
 <div class="atmo"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
-<!-- Köşe gül detayları -->
 <svg class="floral-corner floral-tr" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M62 42c0-9 8-15 16-12 6 2 9 8 7 14-2 7-9 11-16 9-8-2-12-10-9-18 3-9 13-14 23-10 10 4 14 15 10 25-4 11-16 16-27 12"/>
   <path d="M68 62c-1 14-6 26-14 38"/>
@@ -339,12 +339,12 @@ body.selmode .msg-more{display:none}
       <svg class="off-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M16 9l6 6M22 9l-6 6"/></svg>
     </button>
     <button class="icon-btn" data-action="search" aria-label="Ara" title="Ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
-    <button class="icon-btn" data-action="appearance" aria-label="Görünüm" title="Görünüm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
+    <button class="icon-btn" data-action="appearance" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
   </header>
 
   <div id="peerbar">
-    <div class="avatar" id="peer-av">O</div>
-    <div><div id="peer-name">O</div><div id="peer-status"><span class="dot"></span><span id="peer-status-t">çevrimdışı</span></div></div>
+    <div class="avatar" id="peer-av">D</div>
+    <div><div id="peer-name">Dilara</div><div id="peer-status"><span class="dot"></span><span id="peer-status-t">çevrimdışı</span></div></div>
   </div>
 
   <div id="searchbar">
@@ -427,13 +427,14 @@ const S={slots:[null,null],messages:[],settings:savedSet};
 function saveSettings(){try{localStorage.setItem(SETKEY,JSON.stringify(S.settings));}catch(e){}}
 
 const me={deviceId,device:null};
-const ui={search:"",searchOpen:false,selection:new Set(),selMode:false,replyTo:null,editId:null,drawer:null,popAnchor:null,matches:[],matchIdx:0,jump:0,typing:false,peerOnline:false,entered:false,seenIds:new Set(),initialLoaded:false,lpTimer:null,lpFired:false,typingDebounce:null};
+const ui={search:"",searchOpen:false,selection:new Set(),selMode:false,replyTo:null,editId:null,drawer:null,popAnchor:null,matches:[],matchIdx:0,jump:0,typing:false,peerOnline:false,entered:false,seenIds:new Set(),initialLoaded:false,lpTimer:null,lpFired:false,typingDebounce:null,gatePrefilled:false};
 
+const mySlotIdx=()=>S.slots.findIndex(s=>s&&s.deviceId===deviceId);
 const mySlot=()=>S.slots.find(s=>s&&s.deviceId===deviceId)||null;
 const myRole=()=>{const s=mySlot();return s?s.role:"owner";};
 const otherRole=()=>myRole()==="owner"?"guest":"owner";
 const slotOf=role=>S.slots.find(s=>s&&s.role===role)||null;
-const nameOf=role=>{const s=slotOf(role);return s?s.name:(role==="owner"?"Sen":"O");};
+const nameOf=role=>{const s=slotOf(role);return s?s.name:(role==="owner"?"Sen":"Dilara");};
 
 async function detectDevice(){
   let model=null,platform=null;
@@ -469,7 +470,7 @@ function toast(text,{type="info",timeout=3000}={}){
 function gateEval(){
   if(mySlot()){enterChat();return;}
   const freeIdx=S.slots.findIndex(s=>!s);
-  const msg=$("#gate-msg"), form=$("#gate-form"), btn=$("#gate-btn");
+  const msg=$("#gate-msg"), form=$("#gate-form"), btn=$("#gate-btn"), inp=$("#gate-name");
   if(freeIdx<0){
     msg.textContent="Bu alana erişim iznin yok.";
     form.style.display="none";
@@ -477,13 +478,19 @@ function gateEval(){
     msg.textContent="Devam etmek için adını yaz.";
     form.style.display="flex";
     btn.className="btn "+(freeIdx===0?"btn-yel":"btn-pink");
+    if(freeIdx===1){
+      inp.placeholder="Dilara";
+      if(!ui.gatePrefilled){inp.value="Dilara";ui.gatePrefilled=true;}
+    }else{
+      inp.placeholder="Adın";
+    }
   }
 }
 function claimSlot(){
   if(!me.device||mySlot()){enterChat();return;}
   const free=S.slots.findIndex(s=>!s);
   if(free<0){gateEval();return;}
-  const name=$("#gate-name").value.trim()||(free===0?"Sen":"O");
+  const name=$("#gate-name").value.trim()||(free===0?"Sen":"Dilara");
   const payload={role:free===0?"owner":"guest",name,model:me.device.model,platform:me.device.platform,browser:me.device.browser,deviceId,registeredAt:Date.now()};
   slotsRef.child(String(free)).set(payload).then(()=>{
     S.slots[free]=payload;
@@ -612,9 +619,9 @@ function scrollBottom(smooth=true){const s=$("#stream");s.scrollTo({top:s.scroll
 function nearBottom(){const s=$("#stream");return s.scrollHeight-s.scrollTop-s.clientHeight<140;}
 function updatePeerBar(){
   const g=slotOf(otherRole());
-  const nm=g?g.name:(otherRole()==="guest"?"O":"Sen");
+  const nm=g?g.name:(otherRole()==="guest"?"Dilara":"Sen");
   $("#peer-name").textContent=nm;
-  $("#peer-av").textContent=nm.trim().charAt(0).toLocaleUpperCase("tr")||"O";
+  $("#peer-av").textContent=nm.trim().charAt(0).toLocaleUpperCase("tr")||"D";
   const pst=$("#peer-status"),pt=$("#peer-status-t");
   if(ui.peerOnline){pst.classList.add("live");pt.textContent="çevrimiçi";}
   else{pst.classList.remove("live");pt.textContent="çevrimdışı";}
@@ -650,6 +657,18 @@ function toggleReact(id,emoji,role=myRole()){
   if(arr.length)reacts[emoji]=arr;else delete reacts[emoji];
   msgsRef.child(id).child("reactions").set(Object.keys(reacts).length?reacts:null);
   Sound.play("tick");
+}
+function saveMyName(){
+  const idx=mySlotIdx();
+  if(idx<0)return;
+  const inp=$("#my-name-input");
+  if(!inp)return;
+  const val=inp.value.trim()||(idx===0?"Sen":"Dilara");
+  inp.value=val;
+  slotsRef.child(String(idx)).update({name:val}).then(()=>{
+    toast("Adın güncellendi",{type:"success",timeout:2000});
+    Sound.play("tick");
+  }).catch(()=>toast("Kaydedilemedi",{type:"danger"}));
 }
 function copyText(t){
   const done=()=>toast("Kopyalandı",{type:"success",timeout:1800});
@@ -742,7 +761,15 @@ function openDetail(id){
 }
 function openAppearance(){
   const st=S.settings;
-  openDrawer("appearance","Görünüm",`
+  const curName=nameOf(myRole());
+  openDrawer("appearance","Ayarlar",`
+    <div class="dr-sec">
+      <div class="dr-label">Görünen adın</div>
+      <div style="display:flex;gap:8px">
+        <input class="field" id="my-name-input" maxlength="24" value="${esc(curName)}" placeholder="${myRole()==="owner"?"Sen":"Dilara"}">
+        <button class="btn btn-pink" data-action="save-name" style="flex:none;padding:10px 16px">Kaydet</button>
+      </div>
+    </div>
     <div class="dr-sec">
       <div class="rowset"><div><div class="t">Yazı boyutu</div><div class="s"><span id="fs-val">${st.fontSize}px</span></div></div></div>
       <input type="range" min="13" max="19" step="1" value="${st.fontSize}" data-setting="fontSize" aria-label="Yazı boyutu">
@@ -751,6 +778,8 @@ function openAppearance(){
       <div class="rowset"><div><div class="t">Sesler</div></div><label class="switch"><input type="checkbox" data-setting="sound" ${st.sound?"checked":""}><i></i></label></div>
       <div class="rowset"><div><div class="t">Animasyonlar</div></div><label class="switch"><input type="checkbox" data-setting="motion" ${st.motion?"checked":""}><i></i></label></div>
     </div>`);
+  const ni=$("#my-name-input");
+  if(ni)ni.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveMyName();}});
 }
 
 /* ================= settings & search ================= */
@@ -787,6 +816,7 @@ document.addEventListener("click",e=>{
   const a=actEl.dataset.action,id=actEl.dataset.id;
   switch(a){
     case "claim":claimSlot();break;
+    case "save-name":saveMyName();break;
     case "sound":S.settings.sound=!S.settings.sound;saveSettings();applySettings();if(S.settings.sound)Sound.play("tick");toast(S.settings.sound?"Ses açık":"Ses kapalı",{type:"info",timeout:1600});break;
     case "search":ui.searchOpen?closeSearch():openSearch();break;
     case "close-search":closeSearch();break;
@@ -850,7 +880,7 @@ window.addEventListener("resize",()=>{closePop();});
     if(val){if(val[0])arr[0]=val[0];if(val[1])arr[1]=val[1];}
     S.slots=arr;
     if(!ui.entered)gateEval();
-    else updatePeerBar();
+    else{updatePeerBar();renderStream({keep:true});}
   });
 })();
 </script>
