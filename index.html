@@ -49,6 +49,18 @@ mark{background:var(--yel);color:#2b1c00;border-radius:4px;padding:0 2px}
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* ---------- Fotoğraf Gerçekçiliği Katmanı CSS ---------- */
+.mum-corner, .gate-deco, .gate-logo img, .brand img, .empty-msg img {
+  mix-blend-mode: screen;
+  filter: contrast(1.1) brightness(1.02) drop-shadow(0 12px 28px rgba(168, 85, 247, .28));
+}
+.brand img {
+  border-radius: 50%;
+}
+body.pattern #stream {
+  background-blend-mode: screen;
+}
+
 /* ---------- shared ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;border-radius:14px;padding:12px 18px;transition:transform .15s,box-shadow .2s,filter .2s;border:1px solid transparent}
 .btn:active{transform:scale(.96)}
@@ -616,6 +628,47 @@ function initMumAssets(){
   cFav.getContext("2d").drawImage(cHead, 0, 0, 64, 64);
   const fav = document.getElementById("dyn-favicon");
   if(fav) fav.href = cFav.toDataURL("image/png");
+
+  // Gerçek fotoğraf dosyaları klasörde varsa Canvas yerine onları kullan
+  const loadRealImg = (src, onOk) => {
+    const im = new Image();
+    im.onload = () => onOk(src, im);
+    im.src = src;
+  };
+
+  loadRealImg("kasimpati-buket.jpg", (src) => {
+    MUM_ASSETS.bouquet = src;
+    setImg("mum-tr-img", src);
+    setImg("mum-bl-img", src);
+    setImg("gate-logo-img", src);
+    if(ui.entered && !S.messages.length) renderStream({keep:true});
+  });
+
+  loadRealImg("kasimpati-tek.jpg", (src, im) => {
+    MUM_ASSETS.head = src;
+    setImg("gate-deco-img", src);
+    setImg("brand-mum-img", src);
+
+    // Sohbet arka planı için hafif saydam tekrar deseni üret
+    const cw = document.createElement("canvas");
+    cw.width = cw.height = 420;
+    const wc = cw.getContext("2d");
+    wc.globalAlpha = 0.09;
+    wc.drawImage(im, 26, 26, 155, 155);
+    wc.save();
+    wc.translate(310, 310);
+    wc.rotate(0.55);
+    wc.drawImage(im, -64, -64, 128, 128);
+    wc.restore();
+    document.documentElement.style.setProperty("--mum-wallpaper", `url("${cw.toDataURL("image/png")}")`);
+
+    // Tarayıcı sekmesi ikonu (favicon)
+    const cf = document.createElement("canvas");
+    cf.width = cf.height = 64;
+    cf.getContext("2d").drawImage(im, 0, 0, 64, 64);
+    const fav2 = document.getElementById("dyn-favicon");
+    if(fav2) fav2.href = cf.toDataURL("image/png");
+  });
 }
 
 /* ================= Uygulama & Firebase ================= */
